@@ -1,172 +1,114 @@
----
-title: FaceVision
-emoji: 👤
-colorFrom: blue
-colorTo: indigo
-sdk: gradio
-sdk_version: 5.20.0
-app_file: app.py
-pinned: false
----
-
 # FaceVision
 
-[![Live Demo](https://img.shields.io/badge/🤗%20Hugging%20Face-Spaces-yellow.svg)](https://huggingface.co/spaces/yashitagaur/FaceVision)
-
-> 🚀 **Live Demo:** Try out the interactive web demo on [Hugging Face Spaces](https://huggingface.co/spaces/yashitagaur/FaceVision).
-
-A real-time face detection and recognition system built using **OpenCV**, **YuNet**, **SFace**, and **Gradio**.
-
----
+FaceVision is a face detection and recognition application built with OpenCV YuNet and SFace. The FastAPI backend serves a lightweight browser interface for image uploads and webcam captures, and compares detected faces against the local embedding database.
 
 ## Features
 
-- **Interactive Web UI**: Gradio web interface supporting both image uploads and live webcam snapshots
-- **Real-time Face Detection**: OpenCV YuNet ONNX model for high-accuracy face localization
-- **Facial Landmark Detection**: Detects 5 essential facial keypoints (eyes, nose, mouth corners)
-- **Face Alignment**: OpenCV SFace alignment for improved recognition invariant to pose
-- **Face Recognition**: SFace 128-D embedding extraction with Cosine Similarity matching
-- **Unknown Face Detection**: Automated thresholding to flag unregistered individuals
-- **Real-time Webcam Support**: Standalone script for live video stream recognition with FPS overlay
-- **Modular Architecture**: Clean separation between detector, recognizer, and interfaces
+- Image upload and drag-and-drop recognition
+- Browser webcam capture with optional automatic scanning
+- YuNet face detection and five-point facial landmarks
+- SFace face alignment, embedding extraction, and cosine-similarity matching
+- Annotated images with bounding boxes, landmarks, names, and similarity scores
+- JSON recognition API and deployment health endpoint
+- Standalone scripts for webcam recognition and embedding utilities
 
----
+## Processing pipeline
 
-## Project Pipeline
-
-```
-Image Upload / Webcam
-        │
-        ▼
-Frame Capture / Preprocessing (RGB → BGR)
-        │
-        ▼
-YuNet Face Detection
-        │
-        ▼
-5 Facial Landmarks
-        │
-        ▼
-Face Alignment & Cropping
-        │
-        ▼
-SFace Feature Extraction (128-D Embeddings)
-        │
-        ▼
-Cosine Similarity Matching vs Database
-        │
-        ▼
-Annotation (Bounding Box + Landmark Dots + Name + Score)
-        │
-        ▼
-Gradio Web Output / OpenCV Display
+```text
+Image upload or browser webcam capture
+        |
+        v
+Image decoding to OpenCV BGR
+        |
+        v
+YuNet face detection and five-point landmarks
+        |
+        v
+SFace alignment and embedding extraction
+        |
+        v
+Cosine similarity matching against embeddings/embeddings.pkl
+        |
+        v
+Annotated JPEG and detection metadata
 ```
 
----
+## Project structure
 
-## Folder Structure
-
-```
+```text
 FaceVision/
-│
+├── app.py                         # FastAPI API and model lifecycle
+├── static/
+│   └── index.html                 # Vanilla HTML/CSS/JavaScript web UI
+├── detector.py                    # FaceDetector (YuNet)
+├── recognizer.py                  # FaceRecognizer (SFace and embedding matching)
+├── utils.py                       # Shared utilities
 ├── models/
 │   ├── face_detection_yunet_2023mar.onnx
 │   └── face_recognition_sface_2021dec.onnx
-│
-├── images/
-│   ├── person1/
-│   └── person2/
-│
 ├── embeddings/
-│   └── embeddings.pkl
-│
-├── app.py                  # Gradio Web Interface (Hugging Face Spaces entrypoint)
-├── webcam_demo.py          # Real-time local webcam recognition loop
-├── detector.py             # FaceDetector class (YuNet)
-├── recognizer.py           # FaceRecognizer class (SFace)
-├── generate_embeddings.py  # Script to generate face embeddings database
-├── compare_embeddings.py   # Embedding distance / similarity comparison script
-├── visualize_embeddings.py # 2D/3D embedding visualization
-├── utils.py
+│   └── embeddings.pkl             # Known-face embedding database
+├── images/                        # Reference images for database generation
+├── webcam_demo.py                 # Standalone local webcam demo
+├── generate_embeddings.py         # Build the embedding database
+├── compare_embeddings.py          # Inspect and compare saved embeddings
+├── visualize_embeddings.py        # Visualize embeddings with PCA
 ├── requirements.txt
-└── README.md
+└── render.yaml                    # Render free web service configuration
 ```
 
----
+## Run locally
 
-## Technologies Used
-
-- Python 3.x
-- OpenCV & OpenCV Contrib (YuNet & SFace modules)
-- Gradio (Web Application UI)
-- NumPy
-- Pickle
-
----
-
-## How to Run
-
-### 1. Clone Repository
+Requires Python 3.9 or newer. Install dependencies in a virtual environment:
 
 ```bash
-git clone https://github.com/yashita72/FaceVision.git
-cd FaceVision
-```
-
-### 2. Create and Activate Virtual Environment
-
-```bash
-# Create venv
 python -m venv venv
+```
 
-# Activate (Windows)
-venv\Scripts\activate
+Activate it on Windows:
 
-# Activate (Linux / macOS)
+```powershell
+venv\Scripts\Activate.ps1
+```
+
+Activate it on Linux or macOS:
+
+```bash
 source venv/bin/activate
 ```
 
-### 3. Install Dependencies
+Install dependencies and run the web application:
 
 ```bash
 pip install -r requirements.txt
+uvicorn app:app --reload
 ```
 
-### 4. Generate Face Embeddings
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs), and [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) is the deployment health check.
 
-Organize reference images in `images/<person_name>/` and run:
+On startup, the application checks that both ONNX model files are present and at least 1 MB. Missing or smaller files are downloaded from the official OpenCV Zoo GitHub repository before model initialization.
+
+## Recognition API
+
+`POST /api/recognize` accepts `multipart/form-data` with:
+
+- `image`: an image file
+- `threshold`: optional cosine similarity threshold from `0` to `1` (default `0.65`)
+
+The JSON response contains `annotated_image` (base64-encoded JPEG), `detections` (name, detector confidence, cosine similarity score, and bounding box), and `inference_time_ms`.
+
+## Standalone scripts
+
+Organize reference images under `images/<person_name>/` and regenerate the embeddings database with:
 
 ```bash
 python generate_embeddings.py
 ```
 
-### 5. Launch Application
+The following tools remain available independently of the web application:
 
-- **Gradio Web Interface (Recommended / HF Spaces entrypoint):**
-  ```bash
-  python app.py
-  ```
-  Open the provided local URL (typically `http://127.0.0.1:7860`) in your web browser.
-
-- **Real-time Webcam Demo (Local OpenCV Window):**
-  ```bash
-  python webcam_demo.py
-  ```
-  Press `q` to exit the webcam window.
-
----
-
-## Current Results
-
-- Successfully recognizes registered users with high similarity scores.
-- Accurately identifies unknown individuals using cosine similarity thresholding.
-- Fast, lightweight inference on standard CPU hardware without GPU requirements.
-- Modular, portable structure ready for 1-click deployment on Hugging Face Spaces.
-
----
-
-## Author
-
-**Yashita Gaur**  
-B.Tech AI & Data Science  
-BEL AI Intern
+```bash
+python webcam_demo.py
+python compare_embeddings.py
+python visualize_embeddings.py
+```

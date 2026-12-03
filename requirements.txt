@@ -1,5 +1,6 @@
-gradio
 numpy
 opencv-contrib-python-headless
-deepface
-tf-keras
+fastapi
+uvicorn[standard]
+python-multipart
+requests

@@ -11,3 +11,7 @@ __pycache__/
 # IDE
 .vscode/
 .idea/
+venv_backup/
+dataset/
+eval_output/
+eval_output_seed7/
