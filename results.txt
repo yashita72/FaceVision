@@ -1,0 +1,66 @@
+FACEVISION EVALUATION REPORT
+
+1. HARDWARE & ENVIRONMENT
+-------------------------
+Host OS: Microsoft Windows 10 Pro (64-bit, Version 10.0.19045)
+CPU: Intel(R) Core(TM) i3-7020U CPU @ 2.30 GHz (2 cores, 4 threads)
+RAM: 7.84 GB (~8 GB usable)
+Python: 3.13.2 (64-bit)
+OpenCV: 5.1.0.95 (opencv-contrib-python)
+NumPy: 2.5.5
+Matplotlib: 3.11.2
+
+2. DATASET & MODELS
+-------------------
+Dataset: Kaggle Face Recognition Dataset (D:\FaceVision\dataset)
+Partition Selected: Original Images (2,562 images across 31 subjects)
+Detector: YuNet (models/face_detection_yunet_2023mar.onnx)
+Recognizer: SFace (models/face_recognition_sface_2021dec.onnx)
+
+3. RUN 1 RESULTS (Seed 42)
+--------------------------
+Selected Threshold (tau): 0.46 (Validation Accuracy: 99.24%)
+Test Accuracy: 99.36%
+Test FAR: 2.27%
+Test FRR: 0.26%
+Speed: 8.73 FPS (114.50 ms/image)
+Images Processed: 2,562 (607 without detected face)
+Classes: 25 registered, 6 unknown impostors
+Gallery Size: 96 embeddings
+Validation Probes: 750 known, 171 unknown (921 total)
+Test Probes: 762 known, 176 unknown (938 total)
+
+Test-set Table (Seed 42):
+Threshold | Accuracy (%) | FAR (%) | FRR (%) | Speed (FPS)
+0.300     | 83.16        | 89.77   | 0.00    | 8.7
+0.363     | 92.86        | 38.07   | 0.00    | 8.7
+0.450     | 99.36        | 2.27    | 0.26    | 8.7
+0.460 (*) | 99.36        | 2.27    | 0.26    | 8.7
+(*) selected threshold
+
+4. RUN 2 RESULTS (Seed 7)
+-------------------------
+Selected Threshold (tau): 0.44 (Validation Accuracy: 99.24%)
+Test Accuracy: 98.83%
+Test FAR: 1.16%
+Test FRR: 1.18%
+Speed: 8.60 FPS (116.23 ms/image)
+Images Processed: 2,562 (607 without detected face)
+Classes: 25 registered, 6 unknown impostors
+Gallery Size: 97 embeddings
+Validation Probes: 751 known, 170 unknown (921 total)
+Test Probes: 765 known, 172 unknown (937 total)
+
+Test-set Table (Seed 7):
+Threshold | Accuracy (%) | FAR (%) | FRR (%) | Speed (FPS)
+0.300     | 86.77        | 66.86   | 1.05    | 8.6
+0.363     | 95.62        | 18.60   | 1.18    | 8.6
+0.440 (*) | 98.83        | 1.16    | 1.18    | 8.6
+0.450     | 98.93        | 0.58    | 1.18    | 8.6
+(*) selected threshold
+
+5. KEY OBSERVATIONS & DISCUSSION
+--------------------------------
+- Consistency: Between seed 42 and seed 7, optimal tau only shifted by 0.02 (0.46 vs 0.44), with test accuracy staying near 99%.
+- Strict Detector Threshold: 607 images (23.7%) had no face detected due to YuNet's score threshold set at 0.90 in evaluate_facevision.py.
+- Real-time CPU Feasibility: Average latency of ~115 ms/frame (~8.6-8.7 FPS) demonstrates workable speed on an Intel Core i3 dual-core CPU.
