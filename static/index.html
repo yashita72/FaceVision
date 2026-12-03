@@ -3,91 +3,148 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#F1F5F9">
   <title>FaceVision</title>
   <style>
     :root {
       color-scheme: light;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #17212b;
-      background: #f7f9fb;
+      color: #0f172a;
+      background: #f1f5f9;
       font-synthesis: none;
     }
 
     * { box-sizing: border-box; }
 
-    body { margin: 0; min-width: 320px; }
-
+    body { min-width: 320px; min-height: 100vh; margin: 0; }
+    button, input { font: inherit; }
     header {
-      padding: 22px max(24px, calc((100% - 1120px) / 2));
+      display: flex;
+      height: 52px;
+      padding: 0 20px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
       background: #fff;
-      border-bottom: 1px solid #e8edf1;
+      border-bottom: 1px solid #e2e8f0;
     }
 
-    .brand { margin: 0; font-size: 20px; letter-spacing: -0.04em; }
-    .tagline { margin: 5px 0 0; color: #697783; font-size: 13px; }
-
-    main { max-width: 1120px; margin: 0 auto; padding: 34px 24px 56px; }
-    h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); letter-spacing: -0.045em; }
-    .intro { margin: 8px 0 26px; color: #667580; font-size: 15px; }
-    .workspace { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
-    .panel { padding: 22px; background: #fff; border: 1px solid #e3e9ee; border-radius: 12px; box-shadow: 0 4px 16px #17212b08; }
-    h2 { margin: 0 0 16px; font-size: 16px; letter-spacing: -0.02em; }
-    h3 { margin: 20px 0 10px; font-size: 14px; }
-    .mode-switch { display: flex; padding: 3px; margin: 0 0 18px; background: #f1f4f6; border-radius: 8px; }
-    .mode-switch button { flex: 1; padding: 9px; color: #64727c; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font: inherit; font-size: 13px; }
-    .mode-switch button[aria-selected="true"] { color: #14212b; background: #fff; box-shadow: 0 1px 4px #17212b1a; }
-    .drop-zone { display: grid; min-height: 170px; padding: 20px; place-content: center; text-align: center; border: 1px dashed #bdc9d2; border-radius: 9px; background: #fbfcfd; transition: border-color .15s, background .15s; }
-    .drop-zone.dragging { border-color: #3375bd; background: #f2f7fc; }
-    .drop-zone p { margin: 0 0 8px; font-size: 14px; }
-    .muted, .hint { color: #75828c; font-size: 12px; }
+    .brand-group, .summary { display: flex; align-items: center; gap: 10px; }
+    .brand { margin: 0; font-size: 17px; letter-spacing: -0.04em; }
+    .engine-pill, .summary-badge {
+      display: inline-flex;
+      min-height: 26px;
+      padding: 0 9px;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .engine-pill { border-color: #e2e8f0; background: #fff; }
+    .summary-badge { background: #fff; color: #64748b; font-variant-numeric: tabular-nums; }
+    .summary-badge strong { color: #0f172a; font-variant-numeric: tabular-nums; }
+    main { width: 100%; height: calc(100vh - 52px); margin: 0 auto; padding: 16px; }
+    .workspace { display: grid; height: 100%; min-height: 0; grid-template-columns: 1fr 1.25fr; gap: 16px; }
+    .panel { display: flex; min-width: 0; min-height: 0; padding: 16px; flex-direction: column; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); }
+    h2 { margin: 0; color: #0f172a; font-size: 14px; letter-spacing: -0.02em; }
+    .input-panel { gap: 12px; }
+    .mode-switch { display: flex; width: fit-content; padding: 3px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 999px; }
+    .mode-switch button { min-height: 30px; padding: 0 12px; color: #64748b; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 11px; font-weight: 600; }
+    .mode-switch button[aria-selected="true"] { color: #0369a1; background: #f0f9ff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+    #upload-mode, #camera-mode { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 10px; }
+    .drop-zone { display: grid; min-height: 0; flex: 1; padding: 18px; place-content: center; justify-items: center; text-align: center; border: 1px dashed #cbd5e1; border-radius: 10px; background: #f8fafc; transition: border-color .15s, background .15s; }
+    .drop-zone.dragging { border-color: #0284c7; background: #f0f9ff; }
+    .drop-zone p { margin: 0 0 7px; color: #0f172a; font-size: 13px; }
+    .muted, .hint { color: #64748b; font-size: 11px; }
+    .drop-zone .button { margin: 6px auto 0; }
+    .drop-zone.has-file { min-height: 36px; flex: 0 0 auto; padding: 0; border: 0; background: transparent; }
+    .drop-zone.has-file p { display: none; }
+    .drop-zone.has-file .button { margin: 0 auto 0 0; }
     input[type="file"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
-    .button { display: inline-flex; min-height: 40px; padding: 0 15px; align-items: center; justify-content: center; color: #fff; border: 0; border-radius: 7px; background: #2469ad; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
-    .button:hover { background: #1d5b99; }
+    .button { display: inline-flex; min-height: 34px; padding: 0 12px; align-items: center; justify-content: center; color: #fff; border: 0; border-radius: 7px; background: #0284c7; cursor: pointer; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .button:hover { background: #0369a1; }
     .button:disabled { cursor: wait; opacity: .6; }
-    .button.secondary { color: #263642; border: 1px solid #d5dee5; background: #fff; }
-    .controls { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; align-items: center; }
-    .threshold { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin-top: 19px; color: #53616c; font-size: 12px; }
-    .threshold input { grid-column: 1 / -1; width: 100%; accent-color: #2469ad; }
-    .camera-frame, .preview { display: block; width: 100%; max-height: 340px; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 8px; background: #f0f3f5; }
-    .preview { margin-top: 14px; }
+    .button.secondary { color: #334155; border: 1px solid #cbd5e1; background: #fff; }
+    .button.secondary:hover { border-color: #94a3b8; background: #f8fafc; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; align-items: center; }
+    .threshold { display: grid; grid-template-columns: auto auto minmax(80px, 1fr); gap: 8px; margin: 0; align-items: center; color: #64748b; font-size: 11px; }
+    .threshold input { width: 100%; margin: 0; accent-color: #0284c7; }
+    .threshold span:nth-child(2) { color: #0f172a; font-variant-numeric: tabular-nums; }
+    .camera-frame, .preview { display: block; width: 100%; min-height: 0; max-height: none; flex: 1; aspect-ratio: auto; object-fit: contain; border-radius: 10px; background: #f8fafc; }
+    .preview { margin: 0; }
+    .preview[hidden] { display: none !important; }
+    #camera-mode .hint { margin: 0; }
     [hidden] { display: none !important; }
-    .output-image { display: grid; min-height: 216px; place-items: center; overflow: hidden; border-radius: 8px; background: #f3f5f7; }
-    .output-image img { display: block; width: 100%; max-height: 430px; object-fit: contain; }
-    .placeholder { padding: 24px; color: #7a8791; text-align: center; font-size: 13px; }
-    .result-head { display: flex; margin-top: 16px; justify-content: space-between; gap: 12px; align-items: center; }
-    .latency { color: #50606c; font-variant-numeric: tabular-nums; font-size: 12px; }
-    .status { min-height: 18px; margin: 13px 0 0; color: #566671; font-size: 13px; }
+    .output-panel { gap: 12px; }
+    .output-image { display: grid; min-height: 0; flex: 1; place-items: center; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+    .output-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .placeholder { padding: 24px; color: #64748b; text-align: center; font-size: 12px; }
+    .results-strip { display: flex; min-height: 0; flex: 0 0 35%; padding-top: 12px; flex-direction: column; border-top: 1px solid #e2e8f0; }
+    .results-strip h2 { margin-bottom: 9px; }
+    .status { min-height: 14px; margin: 0; color: #64748b; font-size: 10px; }
     .status.error { color: #b42318; }
-    .identity { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; padding: 12px 0; border-top: 1px solid #edf0f2; font-size: 13px; }
-    .identity strong { font-weight: 600; }
-    .identity .details { grid-column: 1 / -1; color: #71808a; font-size: 12px; }
-    .empty-results { color: #7a8791; font-size: 13px; }
-    .toggle { display: inline-flex; align-items: center; gap: 7px; color: #566671; font-size: 12px; }
-    .toggle input { accent-color: #2469ad; }
-    @media (max-width: 760px) {
-      main { padding: 26px 16px 40px; }
-      header { padding: 18px 16px; }
-      .workspace { grid-template-columns: 1fr; }
-      .panel { padding: 18px; }
+    #detections { display: grid; min-height: 0; flex: 1; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; align-content: start; overflow-y: auto; }
+    .identity { display: grid; min-width: 0; gap: 6px; padding: 9px; border: 1px solid #e2e8f0; border-radius: 9px; background: #fff; font-size: 10px; }
+    .identity-head, .identity-meta { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .identity strong { overflow: hidden; color: #0f172a; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .name-pill { padding: 3px 7px; border-radius: 999px; background: #ecfdf5; color: #059669; font-size: 9px; font-weight: 700; }
+    .name-pill.unknown { background: #f8fafc; color: #64748b; }
+    .similarity-label, .identity-meta { color: #64748b; font-size: 10px; }
+    .identity-head strong { font-variant-numeric: tabular-nums; }
+    .similarity-track { height: 4px; overflow: hidden; border-radius: 999px; background: #e2e8f0; }
+    .similarity-fill { height: 100%; border-radius: inherit; background: #0284c7; }
+    .identity .details { color: #64748b; font-size: 9px; line-height: 1.4; }
+    .empty-results { margin: 0; color: #64748b; font-size: 11px; }
+    .toggle { display: inline-flex; align-items: center; gap: 5px; color: #64748b; font-size: 10px; white-space: nowrap; }
+    .toggle input { accent-color: #0284c7; }
+    @media (min-width: 1024px) {
+      body { overflow: hidden; }
+    }
+    @media (max-width: 1023px) {
+      header { height: auto; min-height: 52px; padding: 9px 16px; flex-wrap: wrap; }
+      .summary { gap: 6px; }
+      main { height: auto; min-height: calc(100vh - 52px); padding: 12px; }
+      .workspace { height: auto; grid-template-columns: minmax(0, 1fr); }
+      .input-panel { min-height: 620px; }
+      .output-panel { min-height: 720px; }
+      .results-strip { flex-basis: 35%; }
+      #detections { overflow: visible; }
+    }
+    @media (max-width: 560px) {
+      header { align-items: flex-start; }
+      .brand-group { flex-wrap: wrap; gap: 6px 10px; }
+      .summary { width: 100%; }
+      .summary-badge { min-height: 26px; font-size: 10px; }
+      .panel { padding: 14px; }
+      .controls { gap: 6px; }
+      .controls .button { flex: 1; }
+      .threshold { grid-template-columns: auto auto minmax(60px, 1fr); gap: 6px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <p class="brand"><strong>FaceVision</strong></p>
-    <p class="tagline">Face detection and recognition powered by OpenCV</p>
+    <div class="brand-group">
+      <p class="brand"><strong>FaceVision</strong></p>
+      <span class="engine-pill">YuNet · SFace</span>
+    </div>
+    <div class="summary" aria-label="Recognition summary">
+      <span class="summary-badge">Latency: <strong id="latency">— ms</strong></span>
+      <span class="summary-badge">Detected: <strong id="face-count">0</strong></span>
+    </div>
   </header>
   <main>
-    <h1>Recognize faces</h1>
-    <p class="intro">Upload an image or capture a frame from your webcam to identify faces in your local database.</p>
-
     <div class="workspace">
-      <section class="panel" aria-labelledby="input-heading">
-        <h2 id="input-heading">Image input</h2>
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <h2 id="input-heading">Input Studio</h2>
         <div class="mode-switch" role="tablist" aria-label="Image input mode">
-          <button type="button" role="tab" aria-selected="true" data-mode="upload">Upload image</button>
-          <button type="button" role="tab" aria-selected="false" data-mode="camera">Webcam</button>
+          <button type="button" role="tab" aria-selected="true" data-mode="upload">Upload Image</button>
+          <button type="button" role="tab" aria-selected="false" data-mode="camera">Live Webcam</button>
         </div>
 
         <div id="upload-mode">
@@ -110,7 +167,7 @@
             <button type="button" class="button" id="capture-recognize" disabled>Capture &amp; Recognize</button>
             <label class="toggle"><input id="auto-scan" type="checkbox"> Auto-scan</label>
           </div>
-          <p class="hint">Camera access is requested only after you start the camera.</p>
+          <p class="hint">Camera access is requested only after you start it.</p>
         </div>
 
         <label class="threshold" for="threshold">
@@ -118,19 +175,18 @@
           <span id="threshold-value">0.65</span>
           <input id="threshold" type="range" min="0.30" max="0.95" step="0.01" value="0.65">
         </label>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
       </section>
 
-      <section class="panel" aria-labelledby="output-heading">
-        <h2 id="output-heading">Recognition result</h2>
+      <section class="panel output-panel" aria-labelledby="output-heading">
+        <h2 id="output-heading">Recognition Output</h2>
         <div class="output-image" id="output-image">
           <p class="placeholder">Your annotated image will appear here.</p>
         </div>
-        <div class="result-head">
-          <h3>Detected identities</h3>
-          <span class="latency" id="latency"></span>
+        <div class="results-strip" aria-labelledby="identities-heading">
+          <h2 id="identities-heading">Detected Identities</h2>
+          <div id="detections"><p class="empty-results">No results yet.</p></div>
         </div>
-        <div id="detections"><p class="empty-results">No results yet.</p></div>
-        <p id="status" class="status" role="status" aria-live="polite"></p>
       </section>
     </div>
     <canvas id="capture-canvas" hidden></canvas>
@@ -150,6 +206,7 @@
     const outputImage = document.querySelector("#output-image");
     const detectionsElement = document.querySelector("#detections");
     const latencyElement = document.querySelector("#latency");
+    const faceCountElement = document.querySelector("#face-count");
     const statusElement = document.querySelector("#status");
     const canvas = document.querySelector("#capture-canvas");
     let selectedFile = null;
@@ -174,6 +231,7 @@
         return;
       }
       selectedFile = file;
+      dropZone.classList.add("has-file");
       inputPreview.src = URL.createObjectURL(file);
       inputPreview.hidden = false;
       uploadButton.disabled = false;
@@ -225,6 +283,7 @@
         outputImage.append(annotated);
         renderDetections(result.detections);
         latencyElement.textContent = `${result.inference_time_ms.toFixed(2)} ms`;
+        faceCountElement.textContent = String(result.detections.length);
         statusElement.textContent = result.detections.length
           ? `${result.detections.length} face${result.detections.length === 1 ? "" : "s"} detected.`
           : "No faces detected.";
@@ -249,14 +308,38 @@
       items.forEach((item, index) => {
         const row = document.createElement("div");
         row.className = "identity";
+        const head = document.createElement("div");
+        head.className = "identity-head";
         const name = document.createElement("strong");
         name.textContent = `${index + 1}. ${item.name}`;
+        const isUnknown = item.name.toLowerCase() === "unknown";
+        const badge = document.createElement("span");
+        badge.className = `name-pill${isUnknown ? " unknown" : ""}`;
+        badge.textContent = isUnknown ? "Unknown" : "Matched";
+        head.append(name, badge);
+        const scoreLine = document.createElement("div");
+        scoreLine.className = "identity-head";
         const score = document.createElement("span");
-        score.textContent = `${(item.similarity_score * 100).toFixed(1)}% similarity`;
+        score.className = "similarity-label";
+        score.textContent = "Similarity";
+        const scoreValue = document.createElement("strong");
+        scoreValue.textContent = `${(item.similarity_score * 100).toFixed(1)}%`;
+        scoreLine.append(score, scoreValue);
+        const track = document.createElement("div");
+        track.className = "similarity-track";
+        const fill = document.createElement("div");
+        fill.className = `similarity-fill${isUnknown ? " unknown" : ""}`;
+        fill.style.width = `${Math.max(0, Math.min(100, item.similarity_score * 100))}%`;
+        track.append(fill);
+        const meta = document.createElement("div");
+        meta.className = "identity-meta";
+        const confidence = document.createElement("span");
+        confidence.textContent = `Confidence ${(item.confidence * 100).toFixed(1)}%`;
         const details = document.createElement("span");
         details.className = "details";
-        details.textContent = `Detection confidence ${(item.confidence * 100).toFixed(1)}% · Box ${item.bbox.x}, ${item.bbox.y}, ${item.bbox.width} × ${item.bbox.height}`;
-        row.append(name, score, details);
+        details.textContent = `Box ${item.bbox.x}, ${item.bbox.y}, ${item.bbox.width} × ${item.bbox.height}`;
+        meta.append(confidence);
+        row.append(head, scoreLine, track, meta, details);
         detectionsElement.append(row);
       });
     }
